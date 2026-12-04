@@ -234,7 +234,7 @@
           placeholder="Pega una URL para inspeccionar..."
           class="w-full py-2 pr-2 bg-transparent text-[13px] font-mono-tech text-[var(--ink-primary)] placeholder-[var(--ink-faint)] focus:outline-none"
         />
-        <span class="hidden md:inline-flex items-center px-1.5 py-0.5 mr-1.5 text-[10px] font-mono-tech rounded border border-[var(--border-hair)] text-[var(--ink-faint)]">
+        <span class="hidden md:inline-flex items-center px-1.5 py-0.5 mr-1.5 text-[10px] font-mono-tech rounded border border-[var(--border-hair)] text-[var(--ink-faint)] whitespace-nowrap shrink-0">
           Ctrl K
         </span>
         <button
@@ -730,7 +730,7 @@
           ],
         },
       }], {
-        margin: { t: 20, b: 10, l: 22, r: 22 },
+        margin: { t: 24, b: 12, l: 34, r: 34 },
         paper_bgcolor: 'rgba(0,0,0,0)',
       }, { responsive: true, displayModeBar: false });
 
@@ -808,10 +808,10 @@
 
       document.getElementById('sidebarHistoryBlock').classList.remove('hidden');
       document.getElementById('recentList').innerHTML = scanHistory.map((item) => {
-        const shortUrl = item.url.replace(/^https?:\/\//, '').slice(0, 18);
+        const shortUrl = item.url.replace(/^https?:\/\//, '').slice(0, 14);
         const tag = item.isPhish ? 'PHISH' : 'OK';
         const col = item.isPhish ? 'text-[var(--accent-danger)]' : 'text-[var(--accent-lime)]';
-        return `<button type="button" onclick="testPreset('${item.url.replace(/'/g, "\\'")}')" class="kage-nav-item"><span class="truncate font-mono-tech text-[11px]">${shortUrl}</span><span class="text-[10px] font-mono-tech ${col}">${tag}</span></button>`;
+        return `<button type="button" onclick="testPreset('${item.url.replace(/'/g, "\\'")}')" class="kage-nav-item gap-2"><span class="truncate font-mono-tech text-[11px]">${shortUrl}</span><span class="text-[10px] font-mono-tech shrink-0 ${col}">${tag}</span></button>`;
       }).join('');
     }
 
