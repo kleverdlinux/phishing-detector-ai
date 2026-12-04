@@ -1,5 +1,5 @@
 {
-  "model_name": "HistGradientBoosting",
+  "model_name": "HistGradientBoosting (ML)",
   "feature_names": [
     "has_ip",
     "have_at",
@@ -22,80 +22,77 @@
   ],
   "metrics": [
     {
-      "Modelo": "HistGradientBoosting",
-      "Tiempo (s)": 1.37,
-      "Acc. Train (%)": 96.72,
-      "Acc. Test (%)": 94.06,
-      "Brecha Train-Test (%)": 2.66,
-      "Precision (%)": 97.61,
-      "Recall (%)": 89.8,
-      "F1-Score (%)": 93.54,
-      "ROC-AUC (%)": 98.33,
-      "TP": 898,
-      "TN": 1065,
-      "FP": 22,
-      "FN": 102
+      "model": "Decision Tree",
+      "accuracy": 91.4,
+      "precision": 96.15,
+      "recall": 85.0,
+      "f1": 90.23,
+      "auc": 95.81,
+      "confusion_matrix": [
+        [
+          1106,
+          34
+        ],
+        [
+          150,
+          850
+        ]
+      ]
     },
     {
-      "Modelo": "XGBoost Classifier",
-      "Tiempo (s)": 2.32,
-      "Acc. Train (%)": 95.62,
-      "Acc. Test (%)": 92.96,
-      "Brecha Train-Test (%)": 2.66,
-      "Precision (%)": 96.21,
-      "Recall (%)": 88.8,
-      "F1-Score (%)": 92.36,
-      "ROC-AUC (%)": 98.09,
-      "TP": 888,
-      "TN": 1052,
-      "FP": 35,
-      "FN": 112
+      "model": "Random Forest",
+      "accuracy": 93.93,
+      "precision": 95.31,
+      "recall": 91.5,
+      "f1": 93.37,
+      "auc": 98.24,
+      "confusion_matrix": [
+        [
+          1095,
+          45
+        ],
+        [
+          85,
+          915
+        ]
+      ]
     },
     {
-      "Modelo": "Random Forest",
-      "Tiempo (s)": 2.48,
-      "Acc. Train (%)": 97.47,
-      "Acc. Test (%)": 93.53,
-      "Brecha Train-Test (%)": 3.94,
-      "Precision (%)": 95.38,
-      "Recall (%)": 90.9,
-      "F1-Score (%)": 93.09,
-      "ROC-AUC (%)": 97.83,
-      "TP": 909,
-      "TN": 1043,
-      "FP": 44,
-      "FN": 91
+      "model": "Red Neuronal MLP",
+      "accuracy": 91.96,
+      "precision": 94.81,
+      "recall": 87.6,
+      "f1": 91.06,
+      "auc": 97.45,
+      "confusion_matrix": [
+        [
+          1092,
+          48
+        ],
+        [
+          124,
+          876
+        ]
+      ]
     },
     {
-      "Modelo": "Red Neuronal MLP",
-      "Tiempo (s)": 27.36,
-      "Acc. Train (%)": 94.32,
-      "Acc. Test (%)": 91.18,
-      "Brecha Train-Test (%)": 3.14,
-      "Precision (%)": 94.54,
-      "Recall (%)": 86.6,
-      "F1-Score (%)": 90.4,
-      "ROC-AUC (%)": 97.22,
-      "TP": 866,
-      "TN": 1037,
-      "FP": 50,
-      "FN": 134
-    },
-    {
-      "Modelo": "Decision Tree",
-      "Tiempo (s)": 0.02,
-      "Acc. Train (%)": 93.3,
-      "Acc. Test (%)": 90.99,
-      "Brecha Train-Test (%)": 2.31,
-      "Precision (%)": 96.14,
-      "Recall (%)": 84.6,
-      "F1-Score (%)": 90.0,
-      "ROC-AUC (%)": 95.95,
-      "TP": 846,
-      "TN": 1053,
-      "FP": 34,
-      "FN": 154
+      "model": "HistGradientBoosting (ML)",
+      "accuracy": 94.16,
+      "precision": 97.5,
+      "recall": 89.8,
+      "f1": 93.49,
+      "auc": 98.58,
+      "confusion_matrix": [
+        [
+          1117,
+          23
+        ],
+        [
+          102,
+          898
+        ]
+      ]
     }
   ],
-  "dataset_size": 10435
+  "dataset_size": 10699
 }
