@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard AI — Detector ML de Phishing Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Barra superior -->
+  <header class="bg-gradient-to-r from-[#071933] via-[#0b2a52] to-[#0f3a70] text-white shadow-lg border-b border-blue-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-cyan-400/15 border border-cyan-300/30 flex items-center justify-center text-cyan-300 shadow-inner">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 5.25-3.5 9.75-8 11-4.5-1.25-8-5.75-8-11V7l8-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">PhishGuard AI — Detector ML de Phishing Web</h1>
+          <p class="text-xs text-cyan-200/85">SENATI · Taller de Machine Learning · Análisis Léxico & Estructural de URLs (18 variables)</p>
+        </div>
+      </div>
+      <div id="modelBadge" class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1.5 text-xs font-semibold text-cyan-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+        </svg>
+        <span>Cargando modelo...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-7">
+
+    <!-- Analizador de URL -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Analizar Enlace en Tiempo Real</h2>
+          <p class="text-sm text-slate-500">Ingresa cualquier dirección URL o selecciona un caso de prueba para evaluar el riesgo mediante Machine Learning.</p>
+        </div>
+      </div>
+
+      <form id="analyzeForm" class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="urlInput"
+          type="text"
+          required
+          placeholder="Ejemplo: https://www.senati.edu.pe o http://paypal-verificacion.xyz/login.php"
+          class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:bg-white focus:border-[#0b2a52] focus:ring-4 focus:ring-[#0b2a52]/15 focus:outline-none"
+        />
+        <button
+          id="analyzeBtn"
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b2a52] hover:bg-[#071d3a] text-white font-bold px-6 py-3 text-sm transition cursor-pointer shadow-sm disabled:opacity-60"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <span>Analizar URL</span>
+        </button>
+      </form>
+
+      <!-- Ejemplos rápidos -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold text-slate-500 mr-1">Pruebas rápidas:</span>
+        <button type="button" onclick="testPreset('https://www.senati.edu.pe')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold cursor-pointer">
+          Legítimo: SENATI
+        </button>
+        <button type="button" onclick="testPreset('https://github.com/kleverdlinux/autodoc-lasalle')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold cursor-pointer">
+          Legítimo: GitHub
+        </button>
+        <button type="button" onclick="testPreset('https://www.bcp.com.pe/')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold cursor-pointer">
+          Legítimo: BCP
+        </button>
+        <button type="button" onclick="testPreset('http://paypal-verificacion-cuenta.xyz/secure/update?id=98421')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold cursor-pointer">
+          Phishing: PayPal falso (.xyz)
+        </button>
+        <button type="button" onclick="testPreset('http://192.168.1.50/banco-seguridad/login.php')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold cursor-pointer">
+          Phishing: IP directa
+        </button>
+        <button type="button" onclick="testPreset('https://bit.ly/3xPremioUrgente')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold cursor-pointer">
+          Sospechoso: Acortador URL
+        </button>
+      </div>
+    </section>
+
+    <!-- Resultado del análisis -->
+    <section id="resultSection" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Tarjeta de veredicto + alertas -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div id="verdictBanner" class="rounded-xl p-4 border mb-4">
+              <div class="flex items-center justify-between gap-2">
+                <span id="verdictBadge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md"></span>
+                <span id="riskLevelBadge" class="text-xs font-bold px-2.5 py-1 rounded-md"></span>
+              </div>
+              <h3 id="verdictTitle" class="text-2xl font-extrabold mt-2"></h3>
+              <p id="analyzedUrlText" class="text-xs break-all mt-1 opacity-80 font-mono"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+                <p class="text-[11px] font-bold uppercase text-slate-500">Probabilidad Phishing</p>
+                <p id="phishProbText" class="text-2xl font-extrabold text-slate-900 mt-1">0%</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+                <p class="text-[11px] font-bold uppercase text-slate-500">Confianza Legítima</p>
+                <p id="legitProbText" class="text-2xl font-extrabold text-slate-900 mt-1">0%</p>
+              </div>
+            </div>
+
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Diagnóstico de Señales</h4>
+            <ul id="alertsList" class="space-y-2 text-sm"></ul>
+          </div>
+        </div>
+
+        <!-- Gráfico interactivo Plotly del análisis -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div class="mb-2">
+            <h3 class="text-base font-bold text-slate-900">Perfil Interactivo de Riesgo de la URL (Plotly)</h3>
+            <p class="text-xs text-slate-500">Pasa el cursor sobre el medidor y las barras para inspeccionar los valores detectados.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="gaugeChart" class="w-full h-64"></div>
+            <div id="signalsBarChart" class="w-full h-64"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de las 18 características -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-1">Vector de 18 Características Léxicas Extraídas</h3>
+        <p class="text-xs text-slate-500 mb-4">Variables numéricas evaluadas en tiempo real por el modelo de Machine Learning.</p>
+        <div id="featuresGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- Benchmark de Modelos ML -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Evaluación Comparativa de Modelos Entrenados (Plotly Interactivo)</h2>
+          <p class="text-xs text-slate-500">Métricas sobre conjunto de prueba (20% estratificado) — pasa el cursor sobre las barras para ver los valores exactos.</p>
+        </div>
+        <span id="datasetSummary" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="benchmarkChart" class="w-full h-80"></div>
+
+      <!-- Tabla comparativa de métricas -->
+      <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3">Modelo Entrenado</th>
+              <th class="px-4 py-3 text-right">Accuracy</th>
+              <th class="px-4 py-3 text-right">Precision</th>
+              <th class="px-4 py-3 text-right">Recall</th>
+              <th class="px-4 py-3 text-right">F1-Score</th>
+              <th class="px-4 py-3 text-right">ROC-AUC</th>
+              <th class="px-4 py-3 text-center">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    PhishGuard AI · Desarrollado con Google Colab, Scikit-Learn / Gradient Boosting, Plotly y FastAPI · Kleverd Apaza Quispe
+  </footer>
+
+  <script>
+    async function initDashboard() {
+      try {
+        const [healthRes, metricsRes] = await Promise.all([
+          fetch('/api/health'),
+          fetch('/api/metrics'),
+        ]);
+        const health = await healthRes.json();
+        const metricsData = await metricsRes.json();
+
+        const badge = document.getElementById('modelBadge');
+        badge.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" /></svg><span>Modelo Activo: ${health.model_name}</span>`;
+
+        if (metricsData.dataset_size) {
+          document.getElementById('datasetSummary').textContent = `${metricsData.dataset_size.toLocaleString()} URLs · ${metricsData.feature_count} variables`;
+        }
+
+        const mList = metricsData.metrics || [];
+        if (mList.length > 0) {
+          const models = mList.map((m) => m.model);
+          const traces = [
+            {
+              x: models,
+              y: mList.map((m) => m.accuracy),
+              name: 'Accuracy (%)',
+              type: 'bar',
+              marker: { color: '#0ea5e9' },
+              hovertemplate: '<b>%{x}</b><br>Accuracy: %{y:.2f}%<extra></extra>',
+            },
+            {
+              x: models,
+              y: mList.map((m) => m.f1),
+              name: 'F1-Score (%)',
+              type: 'bar',
+              marker: { color: '#10b981' },
+              hovertemplate: '<b>%{x}</b><br>F1-Score: %{y:.2f}%<extra></extra>',
+            },
+            {
+              x: models,
+              y: mList.map((m) => m.auc),
+              name: 'ROC-AUC (%)',
+              type: 'bar',
+              marker: { color: '#0b2a52' },
+              hovertemplate: '<b>%{x}</b><br>ROC-AUC: %{y:.2f}%<extra></extra>',
+            },
+          ];
+          Plotly.newPlot('benchmarkChart', traces, {
+            barmode: 'group',
+            yaxis: { title: 'Porcentaje (%)', range: [75, 101], gridcolor: '#e2e8f0' },
+            xaxis: { tickfont: { size: 12 } },
+            margin: { t: 20, b: 45, l: 50, r: 20 },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            legend: { orientation: 'h', y: 1.12, x: 0.5, xanchor: 'center' },
+          }, { responsive: true, displayModeBar: false });
+
+          const tbody = document.getElementById('benchmarkTableBody');
+          const sorted = [...mList].sort((a, b) => b.auc - a.auc);
+          tbody.innerHTML = sorted.map((m) => {
+            const isBest = m.model === health.model_name;
+            return `
+              <tr class="${isBest ? 'bg-emerald-50/40' : 'hover:bg-slate-50'}">
+                <td class="px-4 py-3 font-bold text-slate-900">${m.model}</td>
+                <td class="px-4 py-3 text-right font-semibold">${m.accuracy.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right">${m.precision.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right">${m.recall.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right font-semibold">${m.f1.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right font-bold text-[#0b2a52]">${m.auc.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-center">
+                  ${isBest
+                    ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Modelo Activo</span>'
+                    : '<span class="text-[11px] text-slate-400 font-medium">Evaluado</span>'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function testPreset(url) {
+      document.getElementById('urlInput').value = url;
+      analyzeCurrentUrl(url);
+    }
+
+    async function analyzeCurrentUrl(url) {
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Analizando...';
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al analizar la URL');
+        renderResult(data);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analizar URL';
+      }
+    }
+
+    function renderResult(data) {
+      const section = document.getElementById('resultSection');
+      section.classList.remove('hidden');
+
+      const banner = document.getElementById('verdictBanner');
+      const vBadge = document.getElementById('verdictBadge');
+      const rBadge = document.getElementById('riskLevelBadge');
+      const vTitle = document.getElementById('verdictTitle');
+
+      if (data.is_phishing) {
+        banner.className = 'rounded-xl p-4 border mb-4 bg-rose-50 border-rose-200 text-rose-900';
+        vBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-600 text-white';
+        vBadge.textContent = 'AMENAZA DETECTADA';
+        rBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-rose-200 text-rose-900';
+      } else {
+        banner.className = 'rounded-xl p-4 border mb-4 bg-emerald-50 border-emerald-200 text-emerald-900';
+        vBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-600 text-white';
+        vBadge.textContent = 'NAVEGACIÓN SEGURA';
+        rBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-200 text-emerald-900';
+      }
+      rBadge.textContent = `RIESGO ${data.risk_level}`;
+      vTitle.textContent = data.verdict;
+      document.getElementById('analyzedUrlText').textContent = data.url;
+      document.getElementById('phishProbText').textContent = `${data.phishing_probability.toFixed(1)}%`;
+      document.getElementById('legitProbText').textContent = `${data.legitimate_probability.toFixed(1)}%`;
+
+      const alertsList = document.getElementById('alertsList');
+      alertsList.innerHTML = data.alerts.map((a) => {
+        const cls = a.level === 'danger'
+          ? 'bg-rose-50 border-rose-200 text-rose-800'
+          : a.level === 'warning'
+            ? 'bg-amber-50 border-amber-200 text-amber-800'
+            : 'bg-emerald-50 border-emerald-200 text-emerald-800';
+        return `<li class="rounded-lg border px-3 py-2 text-xs font-medium ${cls}">${a.text}</li>`;
+      }).join('');
+
+      const fGrid = document.getElementById('featuresGrid');
+      fGrid.innerHTML = data.feature_rows.map((f) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+          <p class="text-[11px] font-semibold text-slate-500 leading-tight">${f.label}</p>
+          <p class="text-base font-extrabold text-slate-900 mt-1">${f.value}</p>
+        </div>
+      `).join('');
+
+      // Medidor Gauge Plotly
+      Plotly.newPlot('gaugeChart', [{
+        type: 'indicator',
+        mode: 'gauge+number',
+        value: data.phishing_probability,
+        number: { suffix: '%', font: { size: 28, color: '#0f172a' } },
+        title: { text: 'Riesgo de Phishing (%)', font: { size: 13, color: '#475569' } },
+        gauge: {
+          axis: { range: [0, 100] },
+          bar: { color: data.is_phishing ? '#e11d48' : '#10b981' },
+          steps: [
+            { range: [0, 45], color: '#d1fae5' },
+            { range: [45, 75], color: '#fef3c7' },
+            { range: [75, 100], color: '#ffe4e6' },
+          ],
+        },
+      }], {
+        margin: { t: 40, b: 10, l: 25, r: 25 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+      }, { responsive: true, displayModeBar: false });
+
+      // Barras de señales destacadas Plotly
+      const f = data.features;
+      const barLabels = ['Tokens Sospechosos', 'Subdominios', 'Guiones Dominio', 'Profundidad /', 'Entropía Dominio', 'Chars Especiales'];
+      const barVals = [f.suspicious_tokens, f.subdomains, f.dash_count_domain, f.url_depth, f.domain_entropy, f.special_chars];
+      Plotly.newPlot('signalsBarChart', [{
+        x: barVals,
+        y: barLabels,
+        type: 'bar',
+        orientation: 'h',
+        marker: { color: data.is_phishing ? '#f43f5e' : '#0ea5e9' },
+        hovertemplate: '<b>%{y}</b><br>Valor extraído: %{x}<extra></extra>',
+      }], {
+        margin: { t: 25, b: 30, l: 120, r: 15 },
+        xaxis: { gridcolor: '#e2e8f0' },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    document.getElementById('analyzeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      analyzeCurrentUrl(document.getElementById('urlInput').value);
+    });
+
+    initDashboard().then(() => {
+      testPreset('http://paypal-verificacion-cuenta.xyz/secure/update?id=98421');
+    });
+  </script>
+</body>
+</html>
