@@ -1,41 +1,70 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhishGuard AI — Inteligencia Léxica contra Phishing</title>
+  <title>PhishGuard AI — Workbench de Detección URL</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <style>
-    :root {
-      --bg-obsidian: #06080c;
-      --bg-surface: #0d1118;
-      --border-hairline: rgba(255, 255, 255, 0.09);
-      --border-hover: rgba(34, 211, 238, 0.35);
-      --accent-cyan: #22d3ee;
+    :root,
+    html[data-theme="dark"] {
+      --bg-canvas: #0f0f10;
+      --bg-elevated: #161618;
+      --bg-surface: #1a1a1c;
+      --bg-card: #1c1c1e;
+      --bg-strong: #222225;
+      --ink-primary: #f2f2f2;
+      --ink-muted: #9a9a9f;
+      --ink-faint: #6b6b70;
+      --border-hair: #242427;
+      --border-soft: #1e1e21;
+      --border-strong: #3a3a3f;
+      --accent-lime: #c8fe26;
+      --accent-amber: #fbbf24;
+      --accent-pink: #fb64b6;
+      --accent-danger: #fb7185;
+      --grid-plot: rgba(255, 255, 255, 0.06);
+      --header-bg: rgba(15, 15, 16, 0.86);
+    }
+
+    html[data-theme="light"] {
+      --bg-canvas: #ffffff;
+      --bg-elevated: #fafafa;
+      --bg-surface: #f5f5f5;
+      --bg-card: #ffffff;
+      --bg-strong: #ebebed;
+      --ink-primary: #1a1a1a;
+      --ink-muted: #52525b;
+      --ink-faint: #71717a;
+      --border-hair: #e4e4e7;
+      --border-soft: #ececec;
+      --border-strong: #d4d4d8;
+      --accent-lime: #15803d;
+      --accent-amber: #d97706;
+      --accent-pink: #db2777;
+      --accent-danger: #e11d48;
+      --grid-plot: rgba(0, 0, 0, 0.07);
+      --header-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-obsidian);
-      color: #e2e8f0;
-      background-image:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(34, 211, 238, 0.12), transparent),
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 44px 44px, 44px 44px;
-    }
-
-    h1, h2, h3, .font-display {
-      font-family: 'Space Grotesk', system-ui, sans-serif;
-      letter-spacing: -0.025em;
+      margin: 0;
+      font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
     .font-mono-tech {
@@ -43,495 +72,724 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .surface-card {
-      background: linear-gradient(180deg, rgba(17, 23, 34, 0.88) 0%, rgba(11, 15, 23, 0.94) 100%);
-      border: 1px solid var(--border-hairline);
-      backdrop-filter: blur(12px);
-      transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+    .kage-header {
+      height: 64px;
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hair);
     }
 
-    .surface-card:hover {
-      border-color: rgba(255, 255, 255, 0.16);
+    .kage-sidebar {
+      width: 216px;
+      border-right: 1px solid var(--border-hair);
+      background: var(--bg-canvas);
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, padding 220ms ease;
     }
 
-    .scan-line {
-      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.45), transparent);
-      animation: scanSweep 1.2s ease-in-out infinite;
+    .kage-sidebar.collapsed {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      border-right-width: 0;
+      padding: 0 !important;
     }
 
-    @keyframes scanSweep {
+    .kage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 12px;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .kage-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .kage-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: 10px;
+    }
+
+    .kage-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 140ms ease;
+      text-align: left;
+      background: transparent;
+    }
+
+    .kage-nav-item:hover {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .kage-nav-item.active {
+      background: var(--bg-surface);
+      border-color: var(--border-hair);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .kage-pill {
+      border: 1px solid var(--border-hair);
+      background: var(--bg-elevated);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kage-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      background: var(--bg-strong);
+    }
+
+    .kage-pill.active {
+      border-color: var(--border-strong);
+      background: var(--bg-strong);
+      color: var(--ink-primary);
+    }
+
+    .kage-hero-title {
+      font-size: clamp(32px, 4vw, 50px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    @keyframes kageScan {
       0% { transform: translateX(-100%); }
       100% { transform: translateX(100%); }
     }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .reveal-up {
-      animation: fadeSlideUp 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .scan-line, .reveal-up { animation: none !important; }
-      .surface-card { transition: none !important; }
+    .kage-scan-bar {
+      background: linear-gradient(90deg, transparent, var(--accent-amber), transparent);
+      animation: kageScan 1.1s linear infinite;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-cyan-400/20 selection:text-cyan-200">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Navegación flotante minimalista (estilo 21st.dev / Kage) -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#06080c]/80 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="#scanner" class="flex items-center gap-3 group">
-        <div class="w-9 h-9 rounded-lg border border-cyan-400/40 bg-cyan-400/5 flex items-center justify-center text-cyan-300 group-hover:border-cyan-300 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+  <!-- TOP STICKY COMMAND HEADER (64px estilo Kage) -->
+  <header class="kage-header sticky top-0 z-40 px-4 lg:px-6 flex items-center justify-between gap-3">
+    <!-- Marca -->
+    <div class="flex items-center gap-3 shrink-0">
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        onclick="toggleSidebar()"
+        title="Alternar panel lateral"
+        class="p-2 rounded-lg border border-[var(--border-hair)] hover:border-[var(--border-strong)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16" />
+        </svg>
+      </button>
+
+      <a href="#top" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] flex items-center justify-center text-[var(--ink-primary)]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 5.25-3.5 9.75-8 11-4.5-1.25-8-5.75-8-11V7l8-4z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
           </svg>
         </div>
-        <div>
-          <span class="font-display font-bold text-white text-base tracking-tight">PhishGuard <span class="text-cyan-400">AI</span></span>
-          <span class="hidden sm:block text-[11px] text-slate-400 font-mono-tech">DETECCION LEXICA EN TIEMPO REAL</span>
+        <div class="leading-tight">
+          <span class="font-semibold text-[15px] tracking-tight text-[var(--ink-primary)]">phishguard</span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-mono-tech px-1.5 py-0.5 rounded border border-[var(--border-hair)] text-[var(--ink-muted)]">v2.0 ML</span>
         </div>
       </a>
+    </div>
 
-      <nav class="hidden md:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 text-xs font-medium text-slate-300">
-        <a href="#scanner" class="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/[0.06] transition">Analizador</a>
-        <a href="#telemetria" class="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/[0.06] transition">Telemetría 18D</a>
-        <a href="#benchmark" class="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/[0.06] transition">Benchmark ML</a>
-        <a href="/api/health" target="_blank" class="px-3.5 py-1.5 rounded-full hover:text-cyan-300 hover:bg-white/[0.06] transition inline-flex items-center gap-1.5">
-          <span>API</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" />
+    <!-- BARRA CENTRAL DE COMANDO ⌘K (ESCANER LIVE DE URL) -->
+    <form id="analyzeForm" class="flex-1 max-w-xl mx-2">
+      <div class="relative flex items-center rounded-[10px] border border-[var(--border-hair)] focus-within:border-[var(--border-strong)] bg-[var(--bg-elevated)] transition overflow-hidden">
+        <div id="scanBar" class="hidden absolute bottom-0 left-0 right-0 h-[2px] kage-scan-bar"></div>
+        <span class="pl-3 pr-2 text-[var(--ink-faint)] pointer-events-none">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
           </svg>
-        </a>
-      </nav>
-
-      <div id="modelBadge" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-mono-tech text-slate-200">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-          <circle cx="12" cy="12" r="9" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-        </svg>
-        <span>Conectando...</span>
+        </span>
+        <input
+          id="urlInput"
+          type="text"
+          required
+          placeholder="Pega una URL para inspeccionar..."
+          class="w-full py-2 pr-2 bg-transparent text-[13px] font-mono-tech text-[var(--ink-primary)] placeholder-[var(--ink-faint)] focus:outline-none"
+        />
+        <span class="hidden md:inline-flex items-center px-1.5 py-0.5 mr-1.5 text-[10px] font-mono-tech rounded border border-[var(--border-hair)] text-[var(--ink-faint)]">
+          Ctrl K
+        </span>
+        <button
+          id="analyzeBtn"
+          type="submit"
+          class="px-3.5 py-2 text-xs font-semibold border-l border-[var(--border-hair)] bg-[var(--bg-surface)] hover:bg-[var(--bg-strong)] text-[var(--ink-primary)] cursor-pointer transition shrink-0"
+        >
+          Escanear
+        </button>
       </div>
+    </form>
+
+    <!-- UTILIDADES DERECHA (estilo Kage) -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        onclick="toggleTheme()"
+        title="Cambiar tema Oscuro / Claro"
+        class="p-2 rounded-lg border border-[var(--border-hair)] hover:border-[var(--border-strong)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer transition"
+      >
+        <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="12" r="4" />
+          <path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        onclick="toggleSidebar()"
+        title="Modo Zen (ocultar barra lateral)"
+        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border-hair)] hover:border-[var(--border-strong)] text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+        </svg>
+        <span>Zen</span>
+      </button>
+
+      <a
+        href="/api/health"
+        target="_blank"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--border-hair)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-mono-tech text-[var(--ink-primary)] transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[var(--accent-lime)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="7" />
+        </svg>
+        <span id="headerModelShort">API Live</span>
+      </a>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+  <!-- CONTENEDOR SHELL: SIDEBAR 216px + WORKSPACE -->
+  <div class="flex-1 flex min-h-0">
 
-    <!-- Hero Asimétrico + Strip de Telemetría (estilo Louver / Taste-Skill) -->
-    <section id="scanner" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-      <div class="lg:col-span-7 space-y-3">
-        <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/5 px-3 py-1 text-[11px] font-mono-tech uppercase tracking-wider text-cyan-300">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-          </svg>
-          <span>SENATI · Taller Machine Learning · Inference Engine</span>
-        </div>
-        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-white leading-[1.08]">
-          Inspección de amenazas URL en <span class="text-cyan-400">tiempo real</span>
-        </h1>
-        <p class="text-sm sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
-          Evalúa cualquier enlace sospechoso analizando 18 variables léxicas, entropía de Shannon y patrones de suplantación sin consultas externas lentas.
-        </p>
-      </div>
-
-      <!-- 3 Métricas rápidas -->
-      <div class="lg:col-span-5 grid grid-cols-3 gap-3">
-        <div class="surface-card rounded-xl p-3.5">
-          <div class="flex items-center justify-between text-slate-400 mb-1.5">
-            <span class="text-[11px] font-mono-tech uppercase">Muestras</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <ellipse cx="12" cy="5" rx="9" ry="3" />
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
-            </svg>
-          </div>
-          <p id="kpiDataset" class="text-xl font-bold text-white font-mono-tech">10,000</p>
-          <p class="text-[11px] text-slate-500">URLs balanceadas</p>
-        </div>
-
-        <div class="surface-card rounded-xl p-3.5">
-          <div class="flex items-center justify-between text-slate-400 mb-1.5">
-            <span class="text-[11px] font-mono-tech uppercase">ROC-AUC</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4" />
-            </svg>
-          </div>
-          <p id="kpiAuc" class="text-xl font-bold text-emerald-400 font-mono-tech">98.38%</p>
-          <p class="text-[11px] text-slate-500">Modelo ganador</p>
-        </div>
-
-        <div class="surface-card rounded-xl p-3.5">
-          <div class="flex items-center justify-between text-slate-400 mb-1.5">
-            <span class="text-[11px] font-mono-tech uppercase">Latencia</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-            </svg>
-          </div>
-          <p id="kpiLatency" class="text-xl font-bold text-white font-mono-tech">&lt; 1 ms</p>
-          <p class="text-[11px] text-slate-500">18 rasgos léxicos</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Consola de Escaneo de URL -->
-    <section class="surface-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
-      <div id="scanBar" class="hidden absolute top-0 left-0 right-0 h-[2px] scan-line"></div>
-
-      <form id="analyzeForm" class="space-y-4">
-        <div class="flex items-center justify-between">
-          <label for="urlInput" class="text-xs font-mono-tech uppercase tracking-wider text-slate-300 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-            </svg>
-            <span>Dirección URL Objetivo</span>
-          </label>
-          <button type="button" onclick="clearInput()" class="text-[11px] font-mono-tech text-slate-400 hover:text-white transition cursor-pointer inline-flex items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-            <span>Limpiar</span>
-          </button>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <div class="relative flex-1">
-            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-500 pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                <circle cx="12" cy="12" r="9" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-              </svg>
-            </span>
-            <input
-              id="urlInput"
-              type="text"
-              required
-              placeholder="https://www.senati.edu.pe  o  http://paypal-verificacion.xyz/secure/login.php"
-              class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-[#070a10] border border-white/15 text-sm font-mono-tech text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10 focus:outline-none transition"
-            />
-          </div>
-          <button
-            id="analyzeBtn"
-            type="submit"
-            class="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-400/60 bg-cyan-400/10 hover:bg-cyan-400/20 hover:border-cyan-300 text-cyan-200 font-semibold px-6 py-3.5 text-sm transition active:scale-[0.98] cursor-pointer disabled:opacity-50"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <circle cx="11" cy="11" r="7" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
-            </svg>
-            <span>Analizar URL</span>
-          </button>
-        </div>
-
-        <!-- Casos de prueba rápidos -->
-        <div class="pt-1 flex flex-wrap items-center gap-2 text-xs">
-          <span class="font-mono-tech text-[11px] uppercase tracking-wider text-slate-500 mr-1">Casos rápidos:</span>
-
-          <button type="button" onclick="testPreset('https://www.senati.edu.pe')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/25 bg-emerald-400/5 hover:bg-emerald-400/15 hover:border-emerald-400/50 text-emerald-300 font-medium transition active:scale-95 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <circle cx="12" cy="12" r="9" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
-            </svg>
-            <span>SENATI</span>
-          </button>
-
-          <button type="button" onclick="testPreset('https://github.com/kleverdlinux/phishing-detector-ai')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/25 bg-emerald-400/5 hover:bg-emerald-400/15 hover:border-emerald-400/50 text-emerald-300 font-medium transition active:scale-95 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <circle cx="12" cy="12" r="9" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
-            </svg>
-            <span>GitHub Repo</span>
-          </button>
-
-          <button type="button" onclick="testPreset('https://www.bcp.com.pe/')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-400/25 bg-emerald-400/5 hover:bg-emerald-400/15 hover:border-emerald-400/50 text-emerald-300 font-medium transition active:scale-95 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <circle cx="12" cy="12" r="9" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
-            </svg>
-            <span>BCP Perú</span>
-          </button>
-
-          <button type="button" onclick="testPreset('http://paypal-verificacion-cuenta.xyz/secure/update?id=98421')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-400/25 bg-rose-400/5 hover:bg-rose-400/15 hover:border-rose-400/50 text-rose-300 font-medium transition active:scale-95 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-            </svg>
-            <span>PayPal falso (.xyz)</span>
-          </button>
-
-          <button type="button" onclick="testPreset('http://192.168.1.50/banco-seguridad/login.php')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-400/25 bg-rose-400/5 hover:bg-rose-400/15 hover:border-rose-400/50 text-rose-300 font-medium transition active:scale-95 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-            </svg>
-            <span>IP directa + Login</span>
-          </button>
-
-          <button type="button" onclick="testPreset('https://bit.ly/3xPremioUrgente')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/25 bg-amber-400/5 hover:bg-amber-400/15 hover:border-amber-400/50 text-amber-300 font-medium transition active:scale-95 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <circle cx="12" cy="12" r="9" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01" />
-            </svg>
-            <span>Acortador bit.ly</span>
-          </button>
-        </div>
-
-        <!-- Historial reciente en sesión -->
-        <div id="recentStrip" class="hidden pt-2 border-t border-white/5 flex flex-wrap items-center gap-2 text-[11px]">
-          <span class="font-mono-tech text-slate-500 uppercase">Historial sesión:</span>
-          <div id="recentList" class="flex flex-wrap gap-1.5"></div>
-        </div>
-      </form>
-    </section>
-
-    <!-- Resultado del análisis -->
-    <section id="resultSection" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Tarjeta de veredicto + señales -->
-        <div class="lg:col-span-5 surface-card rounded-2xl p-6 flex flex-col justify-between gap-5 reveal-up">
-          <div>
-            <div id="verdictBanner" class="rounded-xl p-4 border mb-5">
-              <div class="flex items-center justify-between gap-2">
-                <span id="verdictBadge" class="inline-flex items-center gap-1.5 text-[11px] font-mono-tech uppercase tracking-wider px-2.5 py-1 rounded-md border"></span>
-                <span id="riskLevelBadge" class="text-[11px] font-mono-tech font-semibold px-2.5 py-1 rounded-md border"></span>
-              </div>
-              <h3 id="verdictTitle" class="text-2xl font-bold mt-3 text-white"></h3>
-              <p id="analyzedUrlText" class="text-xs break-all mt-1.5 text-slate-300 font-mono-tech"></p>
-            </div>
-
-            <!-- Probabilidades -->
-            <div class="grid grid-cols-2 gap-3 mb-5">
-              <div class="rounded-xl bg-[#070a10] border border-white/10 p-3.5">
-                <p class="text-[11px] font-mono-tech uppercase text-slate-400">Riesgo Phishing</p>
-                <p id="phishProbText" class="text-2xl font-bold font-mono-tech text-white mt-1">0%</p>
-              </div>
-              <div class="rounded-xl bg-[#070a10] border border-white/10 p-3.5">
-                <p class="text-[11px] font-mono-tech uppercase text-slate-400">Confianza Segura</p>
-                <p id="legitProbText" class="text-2xl font-bold font-mono-tech text-white mt-1">0%</p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between text-xs font-mono-tech uppercase tracking-wider text-slate-400 mb-2.5">
-              <span>Diagnóstico de Señales</span>
-              <span id="alertsCountBadge" class="text-slate-500"></span>
-            </div>
-            <ul id="alertsList" class="space-y-2 text-xs"></ul>
-          </div>
-        </div>
-
-        <!-- Gráficos Plotly Oscuros Interactivos -->
-        <div class="lg:col-span-7 surface-card rounded-2xl p-6 reveal-up">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 14l4-4 4 3 5-6" />
-                </svg>
-                <span>Perfil Interactivo de Riesgo (Plotly)</span>
-              </h3>
-              <p class="text-xs text-slate-400">Pasa el cursor sobre el medidor y las barras para inspeccionar cada señal detectada.</p>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div id="gaugeChart" class="w-full h-64"></div>
-            <div id="signalsBarChart" class="w-full h-64"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Inspector de las 18 características -->
-      <div id="telemetria" class="surface-card rounded-2xl p-6 reveal-up">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div>
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
-              </svg>
-              <span>Vector de 18 Variables Léxicas Extraídas</span>
-            </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Variables numéricas calculadas instantáneamente y enviadas al clasificador.</p>
-          </div>
-          <div class="inline-flex rounded-lg border border-white/10 bg-[#070a10] p-1 text-xs font-mono-tech">
-            <button id="filterAllBtn" type="button" onclick="setFeatureFilter('all')" class="px-3 py-1 rounded-md bg-white/10 text-white cursor-pointer">Todas (18)</button>
-            <button id="filterActiveBtn" type="button" onclick="setFeatureFilter('active')" class="px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">Solo Activas</button>
-          </div>
-        </div>
-        <div id="featuresGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-      </div>
-    </section>
-
-    <!-- Benchmark Comparativo de Modelos ML -->
-    <section id="benchmark" class="surface-card rounded-2xl p-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <!-- SIDEBAR COLAPSABLE 216px (estilo exacto kage.design) -->
+    <aside id="sideNav" class="kage-sidebar hidden md:flex flex-col justify-between shrink-0 p-3.5 sticky top-16 h-[calc(100vh-64px)] overflow-y-auto">
+      <div class="space-y-5">
+        <!-- Sección 1: Vistas del Workbench -->
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6" />
-            </svg>
-            <span>Evaluación Comparativa de Modelos Entrenados</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Métricas sobre partición de prueba estratificada (20%) — pasa el cursor sobre las barras para inspeccionar.</p>
+          <p class="px-2.5 mb-1.5 text-[10px] font-mono-tech uppercase tracking-widest text-[var(--ink-faint)]">
+            Workbench
+          </p>
+          <div class="space-y-0.5">
+            <button type="button" onclick="setWorkspaceTab('all', this)" class="kage-nav-item active">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Resumen General</span>
+              </span>
+              <span class="text-[11px] font-mono-tech text-[var(--ink-faint)]">3</span>
+            </button>
+
+            <button type="button" onclick="setWorkspaceTab('forensics', this)" class="kage-nav-item">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+                <span>Forense Léxico</span>
+              </span>
+              <span class="text-[11px] font-mono-tech text-[var(--ink-faint)]">18</span>
+            </button>
+
+            <button type="button" onclick="setWorkspaceTab('benchmark', this)" class="kage-nav-item">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span>Benchmark ML</span>
+              </span>
+              <span class="text-[11px] font-mono-tech text-[var(--ink-faint)]">5</span>
+            </button>
+          </div>
         </div>
-        <span id="datasetSummary" class="text-xs font-mono-tech text-cyan-300 border border-cyan-400/30 bg-cyan-400/5 px-3 py-1 rounded-full"></span>
+
+        <!-- Sección 2: Casos de Prueba Directos -->
+        <div>
+          <p class="px-2.5 mb-1.5 text-[10px] font-mono-tech uppercase tracking-widest text-[var(--ink-faint)]">
+            Casos de Prueba
+          </p>
+          <div class="space-y-0.5">
+            <button type="button" onclick="testPreset('https://www.senati.edu.pe')" class="kage-nav-item">
+              <span class="truncate">SENATI Oficial</span>
+              <span class="text-[10px] font-mono-tech text-[var(--accent-lime)]">OK</span>
+            </button>
+            <button type="button" onclick="testPreset('https://github.com/kleverdlinux/phishing-detector-ai')" class="kage-nav-item">
+              <span class="truncate">GitHub Repo</span>
+              <span class="text-[10px] font-mono-tech text-[var(--accent-lime)]">OK</span>
+            </button>
+            <button type="button" onclick="testPreset('https://www.bcp.com.pe/')" class="kage-nav-item">
+              <span class="truncate">BCP Perú</span>
+              <span class="text-[10px] font-mono-tech text-[var(--accent-lime)]">OK</span>
+            </button>
+            <button type="button" onclick="testPreset('http://paypal-verificacion-cuenta.xyz/secure/update?id=98421')" class="kage-nav-item">
+              <span class="truncate">PayPal falso .xyz</span>
+              <span class="text-[10px] font-mono-tech text-[var(--accent-danger)]">100%</span>
+            </button>
+            <button type="button" onclick="testPreset('http://192.168.1.50/banco-seguridad/login.php')" class="kage-nav-item">
+              <span class="truncate">IP Banco Login</span>
+              <span class="text-[10px] font-mono-tech text-[var(--accent-danger)]">100%</span>
+            </button>
+            <button type="button" onclick="testPreset('https://bit.ly/3xPremioUrgente')" class="kage-nav-item">
+              <span class="truncate">Acortador bit.ly</span>
+              <span class="text-[10px] font-mono-tech text-[var(--accent-amber)]">ALT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sección 3: Historial de Sesión -->
+        <div id="sidebarHistoryBlock" class="hidden">
+          <p class="px-2.5 mb-1.5 text-[10px] font-mono-tech uppercase tracking-widest text-[var(--ink-faint)]">
+            Escaneos Recientes
+          </p>
+          <div id="recentList" class="space-y-0.5"></div>
+        </div>
       </div>
 
-      <div id="benchmarkChart" class="w-full h-80"></div>
-
-      <!-- Tabla comparativa de resultados -->
-      <div class="mt-6 overflow-x-auto rounded-xl border border-white/10 bg-[#070a10]/80">
-        <table class="w-full text-left text-xs sm:text-sm">
-          <thead class="border-b border-white/10 bg-white/[0.03] text-slate-400 font-mono-tech uppercase text-[11px]">
-            <tr>
-              <th class="px-4 py-3">Modelo Entrenado</th>
-              <th class="px-4 py-3 text-right">Accuracy</th>
-              <th class="px-4 py-3 text-right">Precision</th>
-              <th class="px-4 py-3 text-right">Recall</th>
-              <th class="px-4 py-3 text-right">F1-Score</th>
-              <th class="px-4 py-3 text-right">ROC-AUC</th>
-              <th class="px-4 py-3 text-center">Estado</th>
-            </tr>
-          </thead>
-          <tbody id="benchmarkTableBody" class="divide-y divide-white/[0.06]"></tbody>
-        </table>
+      <!-- TARJETA TELEMETRIA PINNED ABAJO A LA IZQUIERDA (Sparkline ámbar exacto de Kage) -->
+      <div class="kage-surface p-3 mt-4">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span class="inline-flex items-center gap-1.5 text-[var(--ink-primary)] font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-[var(--accent-lime)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="7" />
+            </svg>
+            <span id="sidebarEngineName">Motor ML</span>
+          </span>
+          <span class="font-mono-tech text-[10px] text-[var(--ink-faint)]">Activo</span>
+        </div>
+        <div class="flex items-baseline justify-between mb-2">
+          <span id="sidebarLatency" class="text-lg font-semibold font-mono-tech text-[var(--ink-primary)]">&lt; 1 ms</span>
+          <span class="text-[10px] font-mono-tech uppercase text-[var(--ink-faint)]">Latencia API</span>
+        </div>
+        <!-- Sparkline Ámbar (#fbbf24) -->
+        <svg viewBox="0 0 180 42" class="w-full h-10 overflow-visible">
+          <defs>
+            <linearGradient id="kageAmberGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,34 L18,28 L36,31 L54,20 L72,24 L90,14 L108,18 L126,10 L144,15 L162,7 L180,11 L180,42 L0,42 Z"
+            fill="url(#kageAmberGrad)"
+          />
+          <polyline
+            fill="none"
+            stroke="#fbbf24"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            points="0,34 18,28 36,31 54,20 72,24 90,14 108,18 126,10 144,15 162,7 180,11"
+          />
+        </svg>
       </div>
-    </section>
-  </main>
+    </aside>
 
-  <footer class="border-t border-white/10 bg-[#06080c] py-5 text-center text-xs text-slate-500 font-mono-tech">
-    PhishGuard AI · Google Colab + Scikit-Learn / XGBoost + Plotly + FastAPI · Kleverd Gabriel Apaza Quispe
-  </footer>
+    <!-- WORKSPACE PRINCIPAL ASIMETRICO (estilo kage.design) -->
+    <main id="top" class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+      <!-- CABECERA SPLIT ASIMETRICA: TITULO DOS TONOS + STRIP KPI TABULAR -->
+      <section class="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-5 border-b border-[var(--border-hair)]">
+        <div class="max-w-xl">
+          <h1 class="kage-hero-title">
+            <span class="block text-[var(--ink-primary)]">Detección URL,</span>
+            <span class="block text-[var(--ink-muted)]">lista para proteger.</span>
+          </h1>
+        </div>
+
+        <!-- Strip de KPIs tabular inline -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono-tech">
+          <div class="flex items-center gap-2 pr-5 border-r border-[var(--border-hair)]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[var(--accent-lime)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="7" />
+            </svg>
+            <span class="text-[var(--ink-primary)] font-semibold" id="kpiModelName">HISTGB</span>
+            <span class="text-[var(--ink-faint)]">ACTIVO</span>
+          </div>
+          <div class="pr-5 border-r border-[var(--border-hair)]">
+            <span class="text-[var(--ink-primary)] font-semibold" id="kpiDataset">10,000</span>
+            <span class="text-[var(--ink-faint)] ml-1">URLS</span>
+          </div>
+          <div class="pr-5 border-r border-[var(--border-hair)]">
+            <span class="text-[var(--ink-primary)] font-semibold" id="kpiAuc">98.38%</span>
+            <span class="text-[var(--ink-faint)] ml-1">ROC-AUC</span>
+          </div>
+          <div class="pr-5 border-r border-[var(--border-hair)]">
+            <span class="text-[var(--ink-primary)] font-semibold">18</span>
+            <span class="text-[var(--ink-faint)] ml-1">VARIABLES</span>
+          </div>
+          <div>
+            <span class="text-[var(--ink-primary)] font-semibold">5</span>
+            <span class="text-[var(--ink-faint)] ml-1">MODELOS</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SORT-BAR / CONTROLES RAPIDOS (estilo Kage) -->
+      <section class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setWorkspaceTab('all')" id="pillTabAll" class="kage-pill active">
+            <span>Vista Completa</span>
+          </button>
+          <button type="button" onclick="setWorkspaceTab('forensics')" id="pillTabForensics" class="kage-pill">
+            <span>Forense 18D</span>
+          </button>
+          <button type="button" onclick="setWorkspaceTab('benchmark')" id="pillTabBenchmark" class="kage-pill">
+            <span>Benchmark 5 Modelos</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-mono-tech text-[var(--ink-faint)] hidden sm:inline">Probar:</span>
+          <button type="button" onclick="testPreset('https://www.senati.edu.pe')" class="kage-pill">SENATI</button>
+          <button type="button" onclick="testPreset('http://paypal-verificacion-cuenta.xyz/secure/update?id=98421')" class="kage-pill">PayPal .xyz</button>
+          <button type="button" onclick="testPreset('http://192.168.1.50/banco-seguridad/login.php')" class="kage-pill">IP Login</button>
+          <button type="button" onclick="testPreset('https://bit.ly/3xPremioUrgente')" class="kage-pill">bit.ly</button>
+        </div>
+      </section>
+
+      <!-- BENTO GRID 3 COLUMNAS DE DIAGNOSTICO (estilo tarjetas 12px Kage) -->
+      <section id="panelScanner" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <!-- Tarjeta 1: Veredicto + Señales -->
+        <article class="kage-card p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="verdictBadge" class="inline-flex items-center gap-1.5 text-[11px] font-mono-tech uppercase px-2.5 py-0.5 rounded-full border"></span>
+              <span id="riskLevelBadge" class="text-[11px] font-mono-tech px-2 py-0.5 rounded border border-[var(--border-hair)] text-[var(--ink-muted)]"></span>
+            </div>
+
+            <h2 id="verdictTitle" class="text-2xl font-semibold text-[var(--ink-primary)] tracking-tight">Analizando...</h2>
+            <p id="analyzedUrlText" class="text-xs font-mono-tech text-[var(--ink-muted)] break-all mt-1.5 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hair)]"></p>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+              <div class="kage-surface p-3">
+                <span class="block text-[10px] font-mono-tech uppercase text-[var(--ink-faint)]">Prob. Phishing</span>
+                <span id="phishProbText" class="block text-xl font-semibold font-mono-tech text-[var(--ink-primary)] mt-0.5">0%</span>
+              </div>
+              <div class="kage-surface p-3">
+                <span class="block text-[10px] font-mono-tech uppercase text-[var(--ink-faint)]">Confianza</span>
+                <span id="legitProbText" class="block text-xl font-semibold font-mono-tech text-[var(--ink-primary)] mt-0.5">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase text-[var(--ink-faint)] mb-2">
+              <span>Diagnóstico Léxico</span>
+              <span id="alertsCountBadge">0 reglas</span>
+            </div>
+            <ul id="alertsList" class="space-y-1.5 text-xs"></ul>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2: Medidor Radial Plotly -->
+        <article class="kage-card p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--ink-primary)]">Índice de Amenaza</h3>
+              <p class="text-[11px] text-[var(--ink-faint)]">Inferencia en tiempo real</p>
+            </div>
+            <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded border border-[var(--border-hair)] text-[var(--ink-muted)]">Plotly</span>
+          </div>
+          <div id="gaugeChart" class="w-full h-64 my-auto"></div>
+        </article>
+
+        <!-- Tarjeta 3: Perfil de Señales Plotly -->
+        <article class="kage-card p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--ink-primary)]">Señales Estructurales</h3>
+              <p class="text-[11px] text-[var(--ink-faint)]">Pasa el cursor sobre cada barra</p>
+            </div>
+            <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded border border-[var(--border-hair)] text-[var(--ink-muted)]">6 claves</span>
+          </div>
+          <div id="signalsBarChart" class="w-full h-64 my-auto"></div>
+        </article>
+      </section>
+
+      <!-- PANEL FORENSE 18 VARIABLES -->
+      <section id="panelForensics" class="kage-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-[var(--ink-primary)]">Vector Forense de 18 Variables Léxicas</h2>
+            <p class="text-xs text-[var(--ink-muted)]">Valores extraídos de la URL y procesados por el clasificador.</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-[var(--border-hair)] bg-[var(--bg-elevated)] p-0.5 text-xs font-mono-tech">
+            <button id="filterAllBtn" type="button" onclick="setFeatureFilter('all')" class="px-3 py-1 rounded-md bg-[var(--bg-strong)] text-[var(--ink-primary)] cursor-pointer">Todas (18)</button>
+            <button id="filterActiveBtn" type="button" onclick="setFeatureFilter('active')" class="px-3 py-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer">Solo Activas</button>
+          </div>
+        </div>
+        <div id="featuresGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </section>
+
+      <!-- PANEL BENCHMARK DE 5 MODELOS -->
+      <section id="panelBenchmark" class="kage-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-[var(--ink-primary)]">Benchmark Comparativo — 5 Modelos ML</h2>
+            <p class="text-xs text-[var(--ink-muted)]">Evaluación sobre partición estratificada de prueba (2,000 URLs).</p>
+          </div>
+          <span id="datasetSummary" class="text-[11px] font-mono-tech px-2.5 py-1 rounded-full border border-[var(--border-hair)] bg-[var(--bg-surface)] text-[var(--ink-muted)]"></span>
+        </div>
+
+        <div id="benchmarkChart" class="w-full h-72"></div>
+
+        <div class="overflow-x-auto rounded-xl border border-[var(--border-hair)] bg-[var(--bg-canvas)]">
+          <table class="w-full text-left text-xs sm:text-[13px]">
+            <thead class="border-b border-[var(--border-hair)] bg-[var(--bg-elevated)] text-[var(--ink-faint)] font-mono-tech uppercase text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Modelo Entrenado</th>
+                <th class="px-4 py-3 text-right">Accuracy</th>
+                <th class="px-4 py-3 text-right">Precision</th>
+                <th class="px-4 py-3 text-right">Recall</th>
+                <th class="px-4 py-3 text-right">F1-Score</th>
+                <th class="px-4 py-3 text-right">ROC-AUC</th>
+                <th class="px-4 py-3 text-center">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkTableBody" class="divide-y divide-[var(--border-soft)]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="pt-2 pb-6 border-t border-[var(--border-hair)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-faint)] font-mono-tech">
+        <span>PhishGuard AI · SENATI Taller Machine Learning</span>
+        <span>Kleverd Gabriel Apaza Quispe · FastAPI + Scikit-Learn / XGBoost + Plotly</span>
+      </footer>
+    </main>
+  </div>
 
   <script>
     let lastFeatureRows = [];
-    let currentFeatureFilter = 'all';
+    let lastAnalysisData = null;
+    let cachedMetrics = [];
+    let cachedHealth = {};
     const scanHistory = [];
+    let currentFeatureFilter = 'all';
 
-    const ICON_CHECK_OUTLINE = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>`;
-    const ICON_WARN_OUTLINE = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>`;
-    const ICON_ALERT_OUTLINE = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`;
+    const ICON_CHECK = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>`;
+    const ICON_WARN = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>`;
+    const ICON_ALERT = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`;
 
-    function clearInput() {
-      const inp = document.getElementById('urlInput');
-      inp.value = '';
-      inp.focus();
+    function getThemeVars() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        ink: s.getPropertyValue('--ink-primary').trim(),
+        muted: s.getPropertyValue('--ink-muted').trim(),
+        grid: s.getPropertyValue('--grid-plot').trim(),
+        amber: s.getPropertyValue('--accent-amber').trim(),
+        lime: s.getPropertyValue('--accent-lime').trim(),
+        danger: s.getPropertyValue('--accent-danger').trim(),
+        surface: s.getPropertyValue('--bg-surface').trim(),
+      };
+    }
+
+    function toggleSidebar() {
+      const aside = document.getElementById('sideNav');
+      if (window.innerWidth < 768) {
+        aside.classList.toggle('hidden');
+        aside.classList.remove('collapsed');
+      } else {
+        aside.classList.remove('hidden');
+        aside.classList.toggle('collapsed');
+      }
+      setTimeout(() => {
+        if (lastAnalysisData) renderCharts(lastAnalysisData);
+        if (cachedMetrics.length) renderBenchmarkChart(cachedMetrics);
+      }, 240);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIconSun').classList.toggle('hidden', next === 'light');
+      document.getElementById('themeIconMoon').classList.toggle('hidden', next === 'dark');
+      if (lastAnalysisData) renderCharts(lastAnalysisData);
+      if (cachedMetrics.length) renderBenchmarkChart(cachedMetrics);
+    }
+
+    function setWorkspaceTab(tab, btnEl) {
+      const scanner = document.getElementById('panelScanner');
+      const forensics = document.getElementById('panelForensics');
+      const benchmark = document.getElementById('panelBenchmark');
+
+      scanner.classList.toggle('hidden', tab === 'benchmark');
+      forensics.classList.toggle('hidden', tab === 'benchmark');
+      benchmark.classList.toggle('hidden', tab === 'forensics');
+
+      document.getElementById('pillTabAll').classList.toggle('active', tab === 'all');
+      document.getElementById('pillTabForensics').classList.toggle('active', tab === 'forensics');
+      document.getElementById('pillTabBenchmark').classList.toggle('active', tab === 'benchmark');
+
+      if (btnEl) {
+        document.querySelectorAll('#sideNav .kage-nav-item').forEach((b) => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+
+      setTimeout(() => {
+        if (tab !== 'benchmark' && lastAnalysisData) renderCharts(lastAnalysisData);
+        if (tab !== 'forensics' && cachedMetrics.length) renderBenchmarkChart(cachedMetrics);
+      }, 50);
     }
 
     function setFeatureFilter(mode) {
       currentFeatureFilter = mode;
-      const allBtn = document.getElementById('filterAllBtn');
-      const actBtn = document.getElementById('filterActiveBtn');
-      if (mode === 'all') {
-        allBtn.className = 'px-3 py-1 rounded-md bg-white/10 text-white cursor-pointer';
-        actBtn.className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer';
-      } else {
-        actBtn.className = 'px-3 py-1 rounded-md bg-cyan-400/15 text-cyan-200 border border-cyan-400/30 cursor-pointer';
-        allBtn.className = 'px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer';
-      }
+      document.getElementById('filterAllBtn').className =
+        mode === 'all'
+          ? 'px-3 py-1 rounded-md bg-[var(--bg-strong)] text-[var(--ink-primary)] cursor-pointer'
+          : 'px-3 py-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer';
+      document.getElementById('filterActiveBtn').className =
+        mode === 'active'
+          ? 'px-3 py-1 rounded-md bg-[var(--bg-strong)] text-[var(--ink-primary)] cursor-pointer'
+          : 'px-3 py-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer';
       renderFeatureGrid();
     }
 
     function renderFeatureGrid() {
-      const fGrid = document.getElementById('featuresGrid');
+      const grid = document.getElementById('featuresGrid');
       const items = currentFeatureFilter === 'active'
         ? lastFeatureRows.filter((f) => Number(f.value) > 0)
         : lastFeatureRows;
 
-      fGrid.innerHTML = items.map((f) => {
-        const isHigh = Number(f.value) > 0 && !['domain_len', 'domain_entropy', 'url_depth'].includes(f.key);
-        const cardStyle = isHigh
-          ? 'border-cyan-400/40 bg-cyan-400/[0.06] text-cyan-200'
-          : 'border-white/10 bg-[#070a10] text-slate-300';
+      grid.innerHTML = items.map((f) => {
+        const flagged = Number(f.value) > 0 && !['domain_len', 'domain_entropy', 'url_depth'].includes(f.key);
         return `
-          <div class="rounded-xl border px-3.5 py-3 transition hover:border-white/25 ${cardStyle}">
-            <p class="text-[11px] font-medium text-slate-400 leading-tight min-h-[28px]">${f.label}</p>
-            <p class="text-base font-bold font-mono-tech text-white mt-1.5">${f.value}</p>
+          <div class="kage-surface px-3 py-2.5 ${flagged ? 'border-[var(--accent-amber)]/60' : ''}">
+            <p class="text-[11px] text-[var(--ink-muted)] leading-tight min-h-[26px]">${f.label}</p>
+            <p class="text-sm font-semibold font-mono-tech text-[var(--ink-primary)] mt-1">${f.value}</p>
           </div>
         `;
       }).join('');
     }
 
+    function renderBenchmarkChart(mList) {
+      const t = getThemeVars();
+      const sorted = [...mList].sort((a, b) => b.auc - a.auc);
+      const models = sorted.map((m) => m.model);
+      const traces = [
+        { x: models, y: sorted.map((m) => m.accuracy), name: 'Accuracy (%)', type: 'bar', marker: { color: t.amber }, hovertemplate: '<b>%{x}</b><br>Accuracy: %{y:.2f}%<extra></extra>' },
+        { x: models, y: sorted.map((m) => m.f1), name: 'F1-Score (%)', type: 'bar', marker: { color: t.lime }, hovertemplate: '<b>%{x}</b><br>F1-Score: %{y:.2f}%<extra></extra>' },
+        { x: models, y: sorted.map((m) => m.auc), name: 'ROC-AUC (%)', type: 'bar', marker: { color: '#9a9a9f' }, hovertemplate: '<b>%{x}</b><br>ROC-AUC: %{y:.2f}%<extra></extra>' },
+      ];
+      Plotly.newPlot('benchmarkChart', traces, {
+        barmode: 'group',
+        yaxis: { title: '%', range: [85, 100.5], gridcolor: t.grid, color: t.muted },
+        xaxis: { tickfont: { size: 12, color: t.ink }, color: t.muted },
+        margin: { t: 18, b: 40, l: 48, r: 16 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Atkinson Hyperlegible Next, sans-serif', color: t.ink },
+        legend: { orientation: 'h', y: 1.12, x: 0.5, xanchor: 'center', font: { color: t.muted } },
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    function renderCharts(data) {
+      const t = getThemeVars();
+      const riskColor = data.is_phishing ? t.danger : t.lime;
+
+      Plotly.newPlot('gaugeChart', [{
+        type: 'indicator',
+        mode: 'gauge+number',
+        value: data.phishing_probability,
+        number: { suffix: '%', font: { size: 30, color: t.ink, family: 'JetBrains Mono' } },
+        gauge: {
+          axis: { range: [0, 100], tickcolor: t.muted, tickfont: { color: t.muted, size: 10 } },
+          bgcolor: t.surface,
+          borderwidth: 1,
+          bordercolor: t.grid,
+          bar: { color: riskColor },
+          steps: [
+            { range: [0, 45], color: 'rgba(200, 254, 38, 0.12)' },
+            { range: [45, 75], color: 'rgba(251, 191, 36, 0.14)' },
+            { range: [75, 100], color: 'rgba(251, 113, 133, 0.16)' },
+          ],
+        },
+      }], {
+        margin: { t: 20, b: 10, l: 22, r: 22 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+      }, { responsive: true, displayModeBar: false });
+
+      const f = data.features;
+      const labels = ['Tokens Sospechosos', 'Subdominios', 'Guiones Host', 'Profundidad /', 'Entropía Host', 'Chars Especiales'];
+      const vals = [f.suspicious_tokens, f.subdomains, f.dash_count_domain, f.url_depth, f.domain_entropy, f.special_chars];
+
+      Plotly.newPlot('signalsBarChart', [{
+        x: vals,
+        y: labels,
+        type: 'bar',
+        orientation: 'h',
+        marker: { color: data.is_phishing ? t.danger : t.amber },
+        hovertemplate: '<b>%{y}</b><br>Valor: %{x}<extra></extra>',
+      }], {
+        margin: { t: 10, b: 28, l: 122, r: 14 },
+        xaxis: { gridcolor: t.grid, color: t.muted },
+        yaxis: { tickfont: { color: t.ink, size: 11 } },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Atkinson Hyperlegible Next, sans-serif', color: t.ink },
+      }, { responsive: true, displayModeBar: false });
+    }
+
     async function initDashboard() {
       try {
-        const [healthRes, metricsRes] = await Promise.all([
-          fetch('/api/health'),
-          fetch('/api/metrics'),
-        ]);
-        const health = await healthRes.json();
+        const [healthRes, metricsRes] = await Promise.all([fetch('/api/health'), fetch('/api/metrics')]);
+        cachedHealth = await healthRes.json();
         const metricsData = await metricsRes.json();
+        cachedMetrics = metricsData.metrics || [];
 
-        const badge = document.getElementById('modelBadge');
-        badge.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg><span>Activo: ${health.model_name}</span>`;
+        document.getElementById('headerModelShort').textContent = cachedHealth.model_name || 'API Live';
+        document.getElementById('sidebarEngineName').textContent = cachedHealth.model_name || 'Motor ML';
+        document.getElementById('kpiModelName').textContent = (cachedHealth.model_name || 'HISTGB').toUpperCase();
 
         if (metricsData.dataset_size) {
           document.getElementById('kpiDataset').textContent = metricsData.dataset_size.toLocaleString();
           document.getElementById('datasetSummary').textContent = `${metricsData.dataset_size.toLocaleString()} URLs · ${metricsData.feature_count} variables`;
         }
 
-        const mList = metricsData.metrics || [];
-        if (mList.length > 0) {
-          const sorted = [...mList].sort((a, b) => b.auc - a.auc);
+        if (cachedMetrics.length) {
+          const sorted = [...cachedMetrics].sort((a, b) => b.auc - a.auc);
           document.getElementById('kpiAuc').textContent = `${sorted[0].auc.toFixed(2)}%`;
+          renderBenchmarkChart(cachedMetrics);
 
-          const models = sorted.map((m) => m.model);
-          const traces = [
-            {
-              x: models,
-              y: sorted.map((m) => m.accuracy),
-              name: 'Accuracy (%)',
-              type: 'bar',
-              marker: { color: '#22d3ee' },
-              hovertemplate: '<b>%{x}</b><br>Accuracy: %{y:.2f}%<extra></extra>',
-            },
-            {
-              x: models,
-              y: sorted.map((m) => m.f1),
-              name: 'F1-Score (%)',
-              type: 'bar',
-              marker: { color: '#10b981' },
-              hovertemplate: '<b>%{x}</b><br>F1-Score: %{y:.2f}%<extra></extra>',
-            },
-            {
-              x: models,
-              y: sorted.map((m) => m.auc),
-              name: 'ROC-AUC (%)',
-              type: 'bar',
-              marker: { color: '#38bdf8' },
-              hovertemplate: '<b>%{x}</b><br>ROC-AUC: %{y:.2f}%<extra></extra>',
-            },
-          ];
-
-          Plotly.newPlot('benchmarkChart', traces, {
-            barmode: 'group',
-            yaxis: { title: 'Porcentaje (%)', range: [85, 100.5], gridcolor: 'rgba(255,255,255,0.07)', color: '#94a3b8' },
-            xaxis: { tickfont: { size: 12, color: '#cbd5e1' }, color: '#94a3b8' },
-            margin: { t: 20, b: 45, l: 55, r: 20 },
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
-            font: { family: 'Inter, sans-serif', color: '#cbd5e1' },
-            legend: { orientation: 'h', y: 1.12, x: 0.5, xanchor: 'center', font: { color: '#cbd5e1' } },
-          }, { responsive: true, displayModeBar: false });
-
-          const tbody = document.getElementById('benchmarkTableBody');
-          tbody.innerHTML = sorted.map((m) => {
-            const isBest = m.model === health.model_name;
+          document.getElementById('benchmarkTableBody').innerHTML = sorted.map((m) => {
+            const isBest = m.model === cachedHealth.model_name;
             return `
-              <tr class="${isBest ? 'bg-cyan-400/[0.06]' : 'hover:bg-white/[0.03]'} transition">
-                <td class="px-4 py-3 font-semibold text-white">${m.model}</td>
-                <td class="px-4 py-3 text-right font-mono-tech text-slate-200">${m.accuracy.toFixed(2)}%</td>
-                <td class="px-4 py-3 text-right font-mono-tech text-slate-300">${m.precision.toFixed(2)}%</td>
-                <td class="px-4 py-3 text-right font-mono-tech text-slate-300">${m.recall.toFixed(2)}%</td>
-                <td class="px-4 py-3 text-right font-mono-tech text-emerald-300">${m.f1.toFixed(2)}%</td>
-                <td class="px-4 py-3 text-right font-mono-tech font-bold text-cyan-300">${m.auc.toFixed(2)}%</td>
+              <tr class="${isBest ? 'bg-[var(--bg-surface)]' : 'hover:bg-[var(--bg-elevated)]'} transition">
+                <td class="px-4 py-3 font-semibold text-[var(--ink-primary)]">${m.model}</td>
+                <td class="px-4 py-3 text-right font-mono-tech text-[var(--ink-primary)]">${m.accuracy.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right font-mono-tech text-[var(--ink-muted)]">${m.precision.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right font-mono-tech text-[var(--ink-muted)]">${m.recall.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right font-mono-tech text-[var(--ink-primary)]">${m.f1.toFixed(2)}%</td>
+                <td class="px-4 py-3 text-right font-mono-tech font-semibold text-[var(--accent-amber)]">${m.auc.toFixed(2)}%</td>
                 <td class="px-4 py-3 text-center">
                   ${isBest
-                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech border border-emerald-400/40 bg-emerald-400/10 text-emerald-300">${ICON_CHECK_OUTLINE}Activo</span>`
-                    : `<span class="text-[11px] font-mono-tech text-slate-500">Evaluado</span>`}
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech border border-[var(--border-strong)] text-[var(--accent-lime)]">${ICON_CHECK}Activo</span>`
+                    : `<span class="text-[11px] font-mono-tech text-[var(--ink-faint)]">Evaluado</span>`}
                 </td>
               </tr>
             `;
@@ -542,27 +800,24 @@
       }
     }
 
+    function pushRecent(url, isPhish) {
+      const idx = scanHistory.findIndex((i) => i.url === url);
+      if (idx !== -1) scanHistory.splice(idx, 1);
+      scanHistory.unshift({ url, isPhish });
+      if (scanHistory.length > 5) scanHistory.pop();
+
+      document.getElementById('sidebarHistoryBlock').classList.remove('hidden');
+      document.getElementById('recentList').innerHTML = scanHistory.map((item) => {
+        const shortUrl = item.url.replace(/^https?:\/\//, '').slice(0, 18);
+        const tag = item.isPhish ? 'PHISH' : 'OK';
+        const col = item.isPhish ? 'text-[var(--accent-danger)]' : 'text-[var(--accent-lime)]';
+        return `<button type="button" onclick="testPreset('${item.url.replace(/'/g, "\\'")}')" class="kage-nav-item"><span class="truncate font-mono-tech text-[11px]">${shortUrl}</span><span class="text-[10px] font-mono-tech ${col}">${tag}</span></button>`;
+      }).join('');
+    }
+
     function testPreset(url) {
       document.getElementById('urlInput').value = url;
       analyzeCurrentUrl(url);
-    }
-
-    function pushRecent(url, isPhish) {
-      const existsIdx = scanHistory.findIndex((item) => item.url === url);
-      if (existsIdx !== -1) scanHistory.splice(existsIdx, 1);
-      scanHistory.unshift({ url, isPhish });
-      if (scanHistory.length > 4) scanHistory.pop();
-
-      const strip = document.getElementById('recentStrip');
-      const list = document.getElementById('recentList');
-      strip.classList.remove('hidden');
-      list.innerHTML = scanHistory.map((item) => {
-        const cls = item.isPhish
-          ? 'border-rose-400/30 text-rose-300 hover:border-rose-400/60'
-          : 'border-emerald-400/30 text-emerald-300 hover:border-emerald-400/60';
-        const shortUrl = item.url.length > 36 ? item.url.slice(0, 36) + '...' : item.url;
-        return `<button type="button" onclick="testPreset('${item.url.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-md border bg-white/[0.02] font-mono-tech transition cursor-pointer ${cls}">${shortUrl}</button>`;
-      }).join('');
     }
 
     async function analyzeCurrentUrl(url) {
@@ -578,10 +833,12 @@
           body: JSON.stringify({ url }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Error al analizar la URL');
+        if (!res.ok) throw new Error(data.detail || 'Error al analizar');
         const dt = Math.max(1, Math.round(performance.now() - t0));
-        document.getElementById('kpiLatency').textContent = `${dt} ms`;
-        renderResult(data);
+        document.getElementById('sidebarLatency').textContent = `${dt} ms`;
+        lastAnalysisData = data;
+        renderVerdict(data);
+        renderCharts(data);
         pushRecent(data.url, data.is_phishing);
       } catch (err) {
         alert(err.message);
@@ -591,96 +848,52 @@
       }
     }
 
-    function renderResult(data) {
-      const section = document.getElementById('resultSection');
-      section.classList.remove('hidden');
-
-      const banner = document.getElementById('verdictBanner');
+    function renderVerdict(data) {
       const vBadge = document.getElementById('verdictBadge');
       const rBadge = document.getElementById('riskLevelBadge');
-      const vTitle = document.getElementById('verdictTitle');
 
       if (data.is_phishing) {
-        banner.className = 'rounded-xl p-4 border mb-5 border-rose-400/35 bg-rose-500/[0.08]';
-        vBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-mono-tech uppercase tracking-wider px-2.5 py-1 rounded-md border border-rose-400/50 text-rose-300';
-        vBadge.innerHTML = `${ICON_ALERT_OUTLINE}<span>AMENAZA DETECTADA</span>`;
-        rBadge.className = 'text-[11px] font-mono-tech font-semibold px-2.5 py-1 rounded-md border border-rose-400/40 text-rose-200';
+        vBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-mono-tech uppercase px-2.5 py-0.5 rounded-full border border-[var(--accent-danger)] text-[var(--accent-danger)]';
+        vBadge.innerHTML = `${ICON_ALERT}<span>Amenaza Detectada</span>`;
       } else {
-        banner.className = 'rounded-xl p-4 border mb-5 border-emerald-400/35 bg-emerald-500/[0.08]';
-        vBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-mono-tech uppercase tracking-wider px-2.5 py-1 rounded-md border border-emerald-400/50 text-emerald-300';
-        vBadge.innerHTML = `${ICON_CHECK_OUTLINE}<span>NAVEGACIÓN SEGURA</span>`;
-        rBadge.className = 'text-[11px] font-mono-tech font-semibold px-2.5 py-1 rounded-md border border-emerald-400/40 text-emerald-200';
+        vBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-mono-tech uppercase px-2.5 py-0.5 rounded-full border border-[var(--accent-lime)] text-[var(--accent-lime)]';
+        vBadge.innerHTML = `${ICON_CHECK}<span>Navegación Segura</span>`;
       }
 
       rBadge.textContent = `RIESGO ${data.risk_level}`;
-      vTitle.textContent = data.verdict;
+      document.getElementById('verdictTitle').textContent = data.verdict;
       document.getElementById('analyzedUrlText').textContent = data.url;
       document.getElementById('phishProbText').textContent = `${data.phishing_probability.toFixed(1)}%`;
       document.getElementById('legitProbText').textContent = `${data.legitimate_probability.toFixed(1)}%`;
-
       document.getElementById('alertsCountBadge').textContent = `${data.alerts.length} regla(s)`;
-      const alertsList = document.getElementById('alertsList');
-      alertsList.innerHTML = data.alerts.map((a) => {
-        const cls = a.level === 'danger'
-          ? 'border-rose-400/30 bg-rose-500/[0.06] text-rose-200'
+
+      document.getElementById('alertsList').innerHTML = data.alerts.map((a) => {
+        const col = a.level === 'danger'
+          ? 'text-[var(--accent-danger)] border-[var(--accent-danger)]/35'
           : a.level === 'warning'
-            ? 'border-amber-400/30 bg-amber-500/[0.06] text-amber-200'
-            : 'border-emerald-400/30 bg-emerald-500/[0.06] text-emerald-200';
-        const icon = a.level === 'danger' ? ICON_ALERT_OUTLINE : a.level === 'warning' ? ICON_WARN_OUTLINE : ICON_CHECK_OUTLINE;
-        return `<li class="flex items-start gap-2 rounded-lg border px-3 py-2.5 ${cls}">${icon}<span>${a.text}</span></li>`;
+            ? 'text-[var(--accent-amber)] border-[var(--accent-amber)]/35'
+            : 'text-[var(--accent-lime)] border-[var(--accent-lime)]/35';
+        const icon = a.level === 'danger' ? ICON_ALERT : a.level === 'warning' ? ICON_WARN : ICON_CHECK;
+        return `<li class="flex items-start gap-2 rounded-lg border px-2.5 py-2 bg-[var(--bg-surface)] ${col}">${icon}<span class="text-[var(--ink-primary)]">${a.text}</span></li>`;
       }).join('');
 
       lastFeatureRows = data.feature_rows || [];
       renderFeatureGrid();
-
-      // Medidor Gauge Plotly (Tema Obsidian)
-      Plotly.newPlot('gaugeChart', [{
-        type: 'indicator',
-        mode: 'gauge+number',
-        value: data.phishing_probability,
-        number: { suffix: '%', font: { size: 30, color: '#ffffff', family: 'JetBrains Mono' } },
-        title: { text: 'Nivel de Riesgo (%)', font: { size: 12, color: '#94a3b8' } },
-        gauge: {
-          axis: { range: [0, 100], tickcolor: '#475569', tickfont: { color: '#94a3b8', size: 10 } },
-          bgcolor: '#070a10',
-          borderwidth: 1,
-          bordercolor: 'rgba(255,255,255,0.1)',
-          bar: { color: data.is_phishing ? '#fb7185' : '#10b981' },
-          steps: [
-            { range: [0, 45], color: 'rgba(16, 185, 129, 0.14)' },
-            { range: [45, 75], color: 'rgba(245, 158, 11, 0.14)' },
-            { range: [75, 100], color: 'rgba(244, 63, 94, 0.18)' },
-          ],
-        },
-      }], {
-        margin: { t: 40, b: 10, l: 25, r: 25 },
-        paper_bgcolor: 'rgba(0,0,0,0)',
-      }, { responsive: true, displayModeBar: false });
-
-      // Barras horizontales de señales clave Plotly
-      const f = data.features;
-      const barLabels = ['Tokens Sospechosos', 'Subdominios', 'Guiones Dominio', 'Profundidad /', 'Entropía Dominio', 'Chars Especiales'];
-      const barVals = [f.suspicious_tokens, f.subdomains, f.dash_count_domain, f.url_depth, f.domain_entropy, f.special_chars];
-      Plotly.newPlot('signalsBarChart', [{
-        x: barVals,
-        y: barLabels,
-        type: 'bar',
-        orientation: 'h',
-        marker: { color: data.is_phishing ? '#fb7185' : '#22d3ee' },
-        hovertemplate: '<b>%{y}</b><br>Valor detectado: %{x}<extra></extra>',
-      }], {
-        margin: { t: 25, b: 30, l: 125, r: 15 },
-        xaxis: { gridcolor: 'rgba(255,255,255,0.07)', color: '#94a3b8' },
-        yaxis: { tickfont: { color: '#cbd5e1', size: 11 } },
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { family: 'Inter, sans-serif', color: '#cbd5e1' },
-      }, { responsive: true, displayModeBar: false });
     }
 
     document.getElementById('analyzeForm').addEventListener('submit', (e) => {
       e.preventDefault();
       analyzeCurrentUrl(document.getElementById('urlInput').value);
+    });
+
+    // Atajo Ctrl+K / Cmd+K exacto de Kage para enfocar la barra de comando
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const inp = document.getElementById('urlInput');
+        inp.focus();
+        inp.select();
+      }
     });
 
     initDashboard().then(() => {
