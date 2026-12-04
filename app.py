@@ -11,7 +11,7 @@ from typing import Any
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 
 from detector_engine import (
@@ -60,6 +60,17 @@ def home() -> HTMLResponse:
     if not INDEX_HTML_PATH.exists():
         raise HTTPException(status_code=500, detail="Plantilla HTML no encontrada.")
     return HTMLResponse(INDEX_HTML_PATH.read_text(encoding="utf-8"))
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+        'stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M12 3l8 4v5c0 5.25-3.5 9.75-8 11-4.5-1.25-8-5.75-8-11V7l8-4z"/>'
+        '<path d="M9 12l2 2 4-4"/></svg>'
+    )
+    return Response(content=svg, media_type="image/svg+xml")
 
 
 @app.get("/api/health")
