@@ -27,6 +27,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
+try:
+    from xgboost import XGBClassifier
+except ImportError:
+    XGBClassifier = None
+
 from detector_engine import FEATURE_NAMES, extract_url_features
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -54,15 +59,37 @@ def train_and_export(output_dir: str | None = None) -> None:
 
     candidates = {
         "Decision Tree": DecisionTreeClassifier(max_depth=10, random_state=42),
-        "Random Forest": RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1),
+        "Random Forest": RandomForestClassifier(
+            n_estimators=250, max_depth=14, min_samples_leaf=8, random_state=42, n_jobs=-1
+        ),
         "Red Neuronal MLP": Pipeline(
             [
                 ("scaler", StandardScaler()),
                 ("mlp", MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, random_state=42)),
             ]
         ),
-        "HistGradientBoosting (ML)": HistGradientBoostingClassifier(max_iter=200, random_state=42),
+        "HistGradientBoosting (ML)": HistGradientBoostingClassifier(
+            max_iter=250,
+            learning_rate=0.05,
+            max_depth=5,
+            max_leaf_nodes=24,
+            min_samples_leaf=30,
+            l2_regularization=3.0,
+            random_state=42,
+        ),
     }
+    if XGBClassifier is not None:
+        candidates["XGBoost Classifier"] = XGBClassifier(
+            n_estimators=300,
+            max_depth=6,
+            learning_rate=0.07,
+            subsample=0.85,
+            colsample_bytree=0.85,
+            reg_lambda=2.0,
+            min_child_weight=3,
+            random_state=42,
+            eval_metric="logloss",
+        )
 
     metrics_list = []
     best_name = ""

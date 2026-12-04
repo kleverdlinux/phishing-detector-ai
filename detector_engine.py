@@ -12,33 +12,48 @@ SHORTENERS = re.compile(
     re.I,
 )
 
-SUSPICIOUS_WORDS = [
-    "login",
-    "signin",
-    "verify",
-    "update",
-    "secure",
-    "account",
-    "bank",
+SUSPICIOUS_SUBSTRINGS = [
     "paypal",
-    "confirm",
-    "password",
-    "passwd",
-    "clave",
-    "premio",
-    "suspend",
+    "webscr",
     "wp-content",
     "wp-admin",
     "wp-includes",
     "checkpoint",
-    "billing",
-    "webscr",
-    ".php",
     "cmd=",
-    "auth",
-    "recover",
-    "unlock",
+    ".php",
+    "passwd",
+    "password",
+    "signin",
+    "verific",
+    "actualiz",
+    "suspend",
+    "billing",
+    "premio",
+    "reclama",
+    "desbloqu",
 ]
+
+SUSPICIOUS_WORD_RE = re.compile(
+    r"(?<![a-z0-9])("
+    r"login|verify|update|secure|account|confirm|auth|recover|unlock|"
+    r"bank|banco|clave|token|wallet|soporte|alerta|pago|bono|factur|cliente"
+    r")(?![a-z0-9])",
+    re.I,
+)
+
+COMPOUND_PUBLIC_SUFFIXES = {
+    "com.pe", "edu.pe", "gob.pe", "org.pe", "net.pe", "mil.pe",
+    "co.uk", "ac.uk", "gov.uk", "org.uk", "me.uk", "net.uk",
+    "ac.jp", "co.jp", "ne.jp", "or.jp", "go.jp",
+    "com.br", "org.br", "gov.br", "edu.br",
+    "com.mx", "gob.mx", "edu.mx", "org.mx",
+    "com.ar", "gob.ar", "edu.ar", "org.ar",
+    "com.co", "edu.co", "gov.co", "org.co",
+    "com.cl", "gob.cl", "com.ec", "edu.ec",
+    "com.au", "edu.au", "gov.au", "net.au",
+    "com.es", "gob.es", "edu.es", "org.es",
+    "co.kr", "co.in", "com.tr", "com.cn", "co.za", "co.nz",
+}
 
 RISKY_TLDS = {
     "xyz",
@@ -61,6 +76,14 @@ RISKY_TLDS = {
     "pw",
     "cc",
     "cn",
+    "cfd",
+    "sbs",
+    "shop",
+    "rest",
+    "monster",
+    "quest",
+    "cyou",
+    "uno",
 }
 
 FEATURE_NAMES = [
@@ -128,18 +151,21 @@ def extract_url_features(url: str) -> dict[str, float | int]:
     path_q = (parsed.path or "") + ("?" + parsed.query if parsed.query else "")
 
     has_ip = 1 if re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host) else 0
-    have_at = 1 if "@" in u else 0
+    have_at = 1 if "@" in parsed.netloc else 0
     dash_dom = host_no_www.count("-")
     has_dash_dom = 1 if dash_dom > 0 else 0
     dots_host = host_no_www.count(".")
-    subdomains = max(0, dots_host - 1)
+    parts_host = host_no_www.split(".")
+    last_two = ".".join(parts_host[-2:]) if len(parts_host) >= 2 else ""
+    base_dots = 2 if last_two in COMPOUND_PUBLIC_SUFFIXES else 1
+    subdomains = max(0, dots_host - base_dots)
     depth = len([s for s in parsed.path.split("/") if s])
     redir = 1 if u.rfind("//") > 7 else 0
-    https_in_dom = 1 if "https" in host_no_www else 0
+    https_in_dom = 1 if ("https" in host_no_www or "xn--" in host_no_www) else 0
     tiny = 1 if SHORTENERS.search(host_no_www) else 0
-    sus_hits = sum(1 for w in SUSPICIOUS_WORDS if w in no_proto)
-    sus_in_host = sum(1 for w in SUSPICIOUS_WORDS if w in host_no_www)
-    tld = host_no_www.split(".")[-1] if "." in host_no_www else ""
+    sus_hits = sum(1 for w in SUSPICIOUS_SUBSTRINGS if w in no_proto) + len(set(SUSPICIOUS_WORD_RE.findall(no_proto)))
+    sus_in_host = sum(1 for w in SUSPICIOUS_SUBSTRINGS if w in host_no_www) + len(set(SUSPICIOUS_WORD_RE.findall(host_no_www)))
+    tld = parts_host[-1] if len(parts_host) > 1 else ""
     risky_tld = 1 if tld in RISKY_TLDS else 0
     digits_host = sum(c.isdigit() for c in host_no_www)
     digit_ratio_host = digits_host / max(1, len(host_no_www))
@@ -177,7 +203,7 @@ def explain_url_signals(url: str, features: dict[str, Any]) -> list[dict[str, st
     if features["have_at"]:
         alerts.append({"level": "danger", "text": "Contiene el símbolo '@' para enmascarar el destino real en el navegador."})
     if features["https_in_domain"]:
-        alerts.append({"level": "danger", "text": "Incluye la palabra 'https' dentro del dominio para engañar visualmente al usuario."})
+        alerts.append({"level": "danger", "text": "Incluye 'https' camuflado o codificación homógrafa Punycode ('xn--') en el dominio."})
     if features["tiny_url"]:
         alerts.append({"level": "warning", "text": "Utiliza un acortador de enlaces que oculta la dirección final real."})
     if features["risky_tld"]:

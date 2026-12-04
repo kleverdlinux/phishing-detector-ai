@@ -1,5 +1,5 @@
 {
-  "model_name": "HistGradientBoosting (ML)",
+  "model_name": "XGBoost Classifier",
   "feature_names": [
     "has_ip",
     "have_at",
@@ -23,76 +23,94 @@
   "metrics": [
     {
       "model": "Decision Tree",
-      "accuracy": 91.4,
-      "precision": 96.15,
-      "recall": 85.0,
-      "f1": 90.23,
-      "auc": 95.81,
+      "accuracy": 94.82,
+      "precision": 97.94,
+      "recall": 91.26,
+      "f1": 94.48,
+      "auc": 97.03,
       "confusion_matrix": [
         [
-          1106,
-          34
+          1674,
+          31
         ],
         [
-          150,
-          850
+          141,
+          1473
         ]
       ]
     },
     {
       "model": "Random Forest",
-      "accuracy": 93.93,
-      "precision": 95.31,
-      "recall": 91.5,
-      "f1": 93.37,
-      "auc": 98.24,
+      "accuracy": 94.88,
+      "precision": 97.81,
+      "recall": 91.51,
+      "f1": 94.56,
+      "auc": 98.77,
       "confusion_matrix": [
         [
-          1095,
-          45
+          1672,
+          33
         ],
         [
-          85,
-          915
+          137,
+          1477
         ]
       ]
     },
     {
       "model": "Red Neuronal MLP",
-      "accuracy": 91.96,
-      "precision": 94.81,
-      "recall": 87.6,
-      "f1": 91.06,
-      "auc": 97.45,
+      "accuracy": 96.05,
+      "precision": 97.38,
+      "recall": 94.42,
+      "f1": 95.88,
+      "auc": 98.77,
       "confusion_matrix": [
         [
-          1092,
-          48
+          1664,
+          41
         ],
         [
-          124,
-          876
+          90,
+          1524
         ]
       ]
     },
     {
       "model": "HistGradientBoosting (ML)",
-      "accuracy": 94.16,
-      "precision": 97.5,
-      "recall": 89.8,
-      "f1": 93.49,
-      "auc": 98.58,
+      "accuracy": 95.21,
+      "precision": 98.34,
+      "recall": 91.7,
+      "f1": 94.9,
+      "auc": 98.7,
       "confusion_matrix": [
         [
-          1117,
-          23
+          1680,
+          25
         ],
         [
-          102,
-          898
+          134,
+          1480
+        ]
+      ]
+    },
+    {
+      "model": "XGBoost Classifier",
+      "accuracy": 96.32,
+      "precision": 98.63,
+      "recall": 93.74,
+      "f1": 96.12,
+      "auc": 98.99,
+      "confusion_matrix": [
+        [
+          1684,
+          21
+        ],
+        [
+          101,
+          1513
         ]
       ]
     }
   ],
-  "dataset_size": 10699
+  "dataset_size": 16591
 }
