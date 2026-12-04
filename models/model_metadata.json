@@ -22,94 +22,79 @@
   ],
   "metrics": [
     {
-      "model": "Decision Tree",
-      "accuracy": 94.82,
-      "precision": 97.94,
-      "recall": 91.26,
-      "f1": 94.48,
-      "auc": 97.03,
-      "confusion_matrix": [
-        [
-          1674,
-          31
-        ],
-        [
-          141,
-          1473
-        ]
-      ]
+      "Modelo": "XGBoost Classifier",
+      "Tiempo (s)": 1.34,
+      "Acc. Train (%)": 97.79,
+      "Acc. Test (%)": 96.35,
+      "Brecha Train-Test (%)": 1.44,
+      "Precision (%)": 98.63,
+      "Recall (%)": 93.8,
+      "F1-Score (%)": 96.16,
+      "ROC-AUC (%)": 98.96,
+      "TP": 1514,
+      "TN": 1684,
+      "FP": 21,
+      "FN": 100
     },
     {
-      "model": "Random Forest",
-      "accuracy": 94.88,
-      "precision": 97.81,
-      "recall": 91.51,
-      "f1": 94.56,
-      "auc": 98.77,
-      "confusion_matrix": [
-        [
-          1672,
-          33
-        ],
-        [
-          137,
-          1477
-        ]
-      ]
+      "Modelo": "Red Neuronal MLP",
+      "Tiempo (s)": 31.85,
+      "Acc. Train (%)": 97.8,
+      "Acc. Test (%)": 96.05,
+      "Brecha Train-Test (%)": 1.75,
+      "Precision (%)": 97.38,
+      "Recall (%)": 94.42,
+      "F1-Score (%)": 95.88,
+      "ROC-AUC (%)": 98.77,
+      "TP": 1524,
+      "TN": 1664,
+      "FP": 41,
+      "FN": 90
     },
     {
-      "model": "Red Neuronal MLP",
-      "accuracy": 96.05,
-      "precision": 97.38,
-      "recall": 94.42,
-      "f1": 95.88,
-      "auc": 98.77,
-      "confusion_matrix": [
-        [
-          1664,
-          41
-        ],
-        [
-          90,
-          1524
-        ]
-      ]
+      "Modelo": "Random Forest",
+      "Tiempo (s)": 5.21,
+      "Acc. Train (%)": 95.62,
+      "Acc. Test (%)": 94.88,
+      "Brecha Train-Test (%)": 0.74,
+      "Precision (%)": 97.81,
+      "Recall (%)": 91.51,
+      "F1-Score (%)": 94.56,
+      "ROC-AUC (%)": 98.77,
+      "TP": 1477,
+      "TN": 1672,
+      "FP": 33,
+      "FN": 137
     },
     {
-      "model": "HistGradientBoosting (ML)",
-      "accuracy": 95.21,
-      "precision": 98.34,
-      "recall": 91.7,
-      "f1": 94.9,
-      "auc": 98.7,
-      "confusion_matrix": [
-        [
-          1680,
-          25
-        ],
-        [
-          134,
-          1480
-        ]
-      ]
+      "Modelo": "HistGradientBoosting",
+      "Tiempo (s)": 1.05,
+      "Acc. Train (%)": 96.37,
+      "Acc. Test (%)": 95.21,
+      "Brecha Train-Test (%)": 1.16,
+      "Precision (%)": 98.34,
+      "Recall (%)": 91.7,
+      "F1-Score (%)": 94.9,
+      "ROC-AUC (%)": 98.7,
+      "TP": 1480,
+      "TN": 1680,
+      "FP": 25,
+      "FN": 134
     },
     {
-      "model": "XGBoost Classifier",
-      "accuracy": 96.32,
-      "precision": 98.63,
-      "recall": 93.74,
-      "f1": 96.12,
-      "auc": 98.99,
-      "confusion_matrix": [
-        [
-          1684,
-          21
-        ],
-        [
-          101,
-          1513
-        ]
-      ]
+      "Modelo": "Decision Tree",
+      "Tiempo (s)": 0.2,
+      "Acc. Train (%)": 96.01,
+      "Acc. Test (%)": 94.82,
+      "Brecha Train-Test (%)": 1.19,
+      "Precision (%)": 97.94,
+      "Recall (%)": 91.26,
+      "F1-Score (%)": 94.48,
+      "ROC-AUC (%)": 97.03,
+      "TP": 1473,
+      "TN": 1674,
+      "FP": 31,
+      "FN": 141
     }
   ],
   "dataset_size": 16591
